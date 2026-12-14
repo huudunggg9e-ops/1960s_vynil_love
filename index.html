@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Love Letter Experience — Certificate of a Beautiful Love</title>
+
+  <!-- Google Fonts: 1960s Luxury Editorial & Calligraphic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP & html2canvas for smooth choreography and PNG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --dusty-pink: #F2B8C6;
+      --ivory-white: #EDE9E4;
+      --piano-black: #171519;
+      --rose-gold: #B78B72;
+      --burgundy: #713D4A;
+      --warm-amber: rgba(255, 210, 150, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--piano-black);
+      color: var(--ivory-white);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      user-select: none;
+    }
+
+    /* Typography Utility Classes */
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+    .font-script { font-family: 'Great Vibes', cursive; }
+    .font-sans-clean { font-family: 'Montserrat', sans-serif; }
+
+    /* Film Grain & 1960s Vignette Overlay */
+    .film-vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(15, 12, 16, 0.72) 100%);
+      transition: background 1.8s ease;
+    }
+
+    .room-warm .film-vignette {
+      background: radial-gradient(circle at 50% 45%, rgba(255, 224, 178, 0.12) 0%, transparent 55%, rgba(20, 14, 18, 0.58) 100%);
+    }
+
+    .film-grain {
+      pointer-events: none;
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 46;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      animation: grainShift 8s steps(10) infinite;
+    }
+
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2%, 3%); }
+      40% { transform: translate(3%, -2%); }
+      60% { transform: translate(-3%, -1%); }
+      80% { transform: translate(2%, 2%); }
+    }
+
+    /* Scene Containers */
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: filter 1.2s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* 1960s Living Room Wall & Credenza Backdrop */
+    .living-room-bg {
+      background: linear-gradient(180deg, #272329 0%, #1E1B20 68%, #2E2019 68.5%, #1D130E 100%);
+      transition: all 2s ease;
+    }
+
+    .room-warm .living-room-bg {
+      background: linear-gradient(180deg, #3B3036 0%, #2D2328 68%, #473023 68.5%, #271911 100%);
+    }
+
+    /* Architectural Wall Molding Lines (matching image_c1403e.jpg) */
+    .wall-paneling {
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 160px 100%, 100% 180px;
+    }
+
+    /* Candle Flame Flicker */
+    @keyframes candleFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.92; }
+      25% { transform: scale(1.06, 0.95) rotate(1.5deg); opacity: 1; }
+      50% { transform: scale(0.96, 1.04) rotate(-0.5deg); opacity: 0.88; }
+      75% { transform: scale(1.03, 0.98) rotate(1deg); opacity: 0.96; }
+    }
+    .candle-flame {
+      transform-origin: center bottom;
+      animation: candleFlicker 2.8s ease-in-out infinite;
+    }
+
+    /* Vinyl Spinning & Tonearm Pivoting */
+    @keyframes spinRecord {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: spinRecord 2.8s linear infinite;
+    }
+
+    .tonearm-assembly {
+      transform-origin: 368px 185px;
+      transform: rotate(0deg);
+      transition: transform 1.8s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+    .tonearm-playing {
+      transform: rotate(23deg);
+    }
+
+    /* Speaker Grill Vibration */
+    @keyframes speakerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+    .speaker-vibrating {
+      animation: speakerPulse 0.45s ease-in-out infinite;
+    }
+
+    /* Soundwave Ripple Rings */
+    @keyframes soundRipple {
+      0% { transform: scale(0.85); opacity: 0.55; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .sound-ring {
+      animation: soundRipple 2.4s ease-out infinite;
+    }
+    .sound-ring-delay {
+      animation: soundRipple 2.4s ease-out 1.2s infinite;
+    }
+
+    /* Luxury Vintage Button */
+    .btn-luxury {
+      position: relative;
+      background: linear-gradient(135deg, #241E22 0%, #171519 100%);
+      color: var(--ivory-white);
+      border: 1.5px solid var(--rose-gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      letter-spacing: 0.22em;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-luxury:hover:not(:disabled) {
+      border-color: var(--dusty-pink);
+      box-shadow: 0 12px 36px rgba(242, 184, 198, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+    .btn-luxury:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-luxury.playing-state {
+      background: linear-gradient(135deg, #713D4A 0%, #4E2731 100%);
+      border-color: var(--dusty-pink);
+      color: #FFF8F9;
+    }
+
+    /* 3D Envelope Styles (Scene 04) */
+    .envelope-stage {
+      perspective: 1400px;
+    }
+    .envelope-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-flap.open {
+      transform: rotateX(180deg);
+    }
+
+    /* Paper Grain Texture for Envelope & Certificate */
+    .paper-texture {
+      background-color: #FAF7F2;
+      background-image:
+        radial-gradient(rgba(183, 139, 114, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(113, 61, 74, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* Certificate Ornate Shadow & Scrollbar Protection */
+    .certificate-sheet {
+      background: linear-gradient(180deg, #FCFBF9 0%, #F5F0E8 100%);
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(183, 139, 114, 0.35),
+        inset 0 0 40px rgba(237, 233, 228, 0.8);
+    }
+
+    /* Handwritten Signature Stroke Animation */
+    .signature-path {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+    }
+
+    /* Floating Rose Petals */
+    .petal {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 42;
+      opacity: 0.78;
+      animation: fallPetal linear forwards;
+    }
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      12% { opacity: 0.82; }
+      88% { opacity: 0.75; }
+      100% {
+        transform: translateY(108vh) rotate(340deg) translateX(45px);
+        opacity: 0;
+      }
+    }
+
+    /* Custom subtle modal backdrop */
+    .modal-backdrop {
+      background: rgba(15, 12, 16, 0.78);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="living-room-bg wall-paneling">
+
+  <!-- Ambient Film Grain & Cinematic Vignette -->
+  <div class="film-vignette"></div>
+  <div class="film-grain"></div>
+
+  <!-- Top Ambient Controls Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-5 pointer-events-none">
+    <!-- Story Progress Indicator -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-[#171519]/75 backdrop-blur-md border border-[#B78B72]/35 rounded-full px-3.5 py-1.5 shadow-lg">
+      <span class="w-2 h-2 rounded-full bg-[#F2B8C6] animate-pulse" id="statusDot"></span>
+      <span id="sceneLabel" class="font-sans-clean text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#EDE9E4]/90">
+        01 / THE INVITATION
+      </span>
+    </div>
+
+    <!-- Audio & Petal Controls -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="petalToggleBtn" onclick="togglePetals()" title="Hiệu ứng cánh hoa"
+        class="hidden items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#171519]/80 border border-[#B78B72]/40 text-[#F2B8C6] hover:border-[#F2B8C6] transition shadow-lg">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C9.5 6 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-3.5-8-6-12zm0 16a3.5 3.5 0 0 1-3.5-3.5c0-2.1 1.6-4.2 3.5-6.7 1.9 2.5 3.5 4.6 3.5 6.7A3.5 3.5 0 0 1 12 18z"/>
+        </svg>
+      </button>
+
+      <button id="audioToggleBtn" onclick="toggleAudio()" aria-label="Bật hoặc tắt âm thanh"
+        class="flex items-center gap-2 rounded-full bg-[#171519]/80 backdrop-blur-md border border-[#B78B72]/40 px-3.5 py-2 text-xs font-sans-clean tracking-widest text-[#EDE9E4] hover:border-[#F2B8C6] transition shadow-lg">
+        <span id="audioIcon">
+          <!-- Muted icon initially -->
+          <svg class="w-4 h-4 text-[#B78B72]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </span>
+        <span id="audioText" class="hidden sm:inline uppercase text-[10px]">Sound Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 01 & 02: THE 1960s LIVING ROOM & PINK/GOLD VINYL RECORD PLAYER  -->
+  <!-- Inspired directly by image_c1403e.jpg                                 -->
+  <!-- ===================================================================== -->
+  <section id="sceneRoom" class="scene active px-4">
+    <!-- Warm Golden Ambient Lamp Halo (intensifies in Scene 02) -->
+    <div id="roomGlow" class="absolute w-[340px] h-[340px] sm:w-[640px] sm:h-[640px] rounded-full pointer-events-none opacity-20 transition-opacity duration-1000"
+      style="background: radial-gradient(circle, rgba(255, 206, 140, 0.55) 0%, rgba(242, 184, 198, 0.15) 45%, transparent 72%);">
+    </div>
+
+    <!-- Top Editorial Title -->
+    <div id="roomHeader" class="text-center z-10 mt-10 sm:mt-6 mb-2 sm:mb-4 px-2">
+      <p class="font-sans-clean text-[10px] sm:text-xs tracking-[0.35em] uppercase text-[#B78B72] mb-1.5">
+        1960s Analog Romance
+      </p>
+      <h1 class="font-playfair italic text-3xl sm:text-5xl md:text-6xl text-[#EDE9E4] tracking-wide drop-shadow-md">
+        An Evening, Just for You.
+      </h1>
+      <p id="roomSubtitle" class="font-cormorant text-base sm:text-xl text-[#F2B8C6]/90 mt-1.5 italic">
+        Chạm vào giai điệu để mở đầu câu chuyện dành riêng cho em...
+      </p>
+    </div>
+
+    <!-- Centerpiece Illustration: Vintage Pink & Gold Suitcase Turntable Setup (image_c1403e.jpg) -->
+    <div id="turntableWrapper" class="relative z-10 w-full max-w-[680px] sm:max-w-[760px] flex items-center justify-center my-1">
+      <!-- Subtle Soundwave Ripples behind turntable -->
+      <div id="soundWaves" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="w-64 h-64 sm:w-96 sm:h-96 rounded-full border border-[#F2B8C6]/30 sound-ring"></div>
+        <div class="w-64 h-64 sm:w-96 sm:h-96 rounded-full border border-[#B78B72]/30 sound-ring-delay absolute"></div>
+      </div>
+
+      <svg id="turntableSVG" viewBox="0 0 820 470" class="w-full h-auto max-h-[54vh] drop-shadow-[0_24px_40px_rgba(0,0,0,0.7)]">
+        <defs>
+          <!-- Dusty Pink Leather Case Gradients -->
+          <linearGradient id="pinkCaseLid" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F6C8D3"/>
+            <stop offset="55%" stop-color="#E5A4B4"/>
+            <stop offset="100%" stop-color="#C98395"/>
+          </linearGradient>
+          <linearGradient id="pinkCaseInside" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DDA0AF"/>
+            <stop offset="100%" stop-color="#F5C7D2"/>
+          </linearGradient>
+          <linearGradient id="pinkBodyFront" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#EBAAB9"/>
+            <stop offset="48%" stop-color="#F3C1CD"/>
+            <stop offset="100%" stop-color="#CF8B9C"/>
+          </linearGradient>
+          <!-- Rose Gold / Brass Trim -->
+          <linearGradient id="brassGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F4DFB6"/>
+            <stop offset="45%" stop-color="#C89D66"/>
+            <stop offset="100%" stop-color="#8C6438"/>
+          </linearGradient>
+          <!-- Vinyl Grooves Gradient -->
+          <radialGradient id="vinylDisc" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2B282E"/>
+            <stop offset="35%" stop-color="#141216"/>
+            <stop offset="68%" stop-color="#262329"/>
+            <stop offset="85%" stop-color="#111013"/>
+            <stop offset="100%" stop-color="#1E1B20"/>
+          </radialGradient>
+          <!-- Warm Candle Glow -->
+          <radialGradient id="candleAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE4A3" stop-opacity="0.65"/>
+            <stop offset="50%" stop-color="#F2B8C6" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#F2B8C6" stop-opacity="0"/>
+          </radialGradient>
+          <!-- Wood Credenza -->
+          <linearGradient id="woodTop" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5E3D28"/>
+            <stop offset="50%" stop-color="#7B5237"/>
+            <stop offset="100%" stop-color="#4A2E1D"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Background Framed Art on Right (as seen in image_c1403e.jpg) -->
+        <g opacity="0.85">
+          <rect x="655" y="135" width="135" height="195" rx="3" fill="#EDE9E4" stroke="#B78B72" stroke-width="2"/>
+          <rect x="673" y="153" width="99" height="159" fill="#D8D0C5"/>
+          <rect x="688" y="175" width="16" height="125" fill="#B9AA99" rx="1"/>
+          <rect x="708" y="168" width="20" height="132" fill="#9E8C7A" rx="1"/>
+          <rect x="732" y="182" width="18" height="118" fill="#C7B8A7" rx="1"/>
+        </g>
+
+        <!-- Wooden Credenza Tabletop -->
+        <polygon points="15,380 805,345 815,435 15,465" fill="url(#woodTop)"/>
+        <line x1="15" y1="380" x2="805" y2="345" stroke="#9B6E4E" stroke-width="2"/>
+
+        <!-- Left Side Props: Magazine Stack, Glass Vase with Dried Botanicals, Pillar Candle -->
+        <g>
+          <!-- Candle Aura -->
+          <circle cx="212" cy="182" r="85" fill="url(#candleAura)"/>
+          <!-- Pillar Candle -->
+          <rect x="192" y="196" width="40" height="115" rx="4" fill="#E3C7AE"/>
+          <ellipse cx="212" cy="196" rx="20" ry="5" fill="#F4DFC8"/>
+          <!-- Wick & Flame -->
+          <line x1="212" y1="196" x2="212" y2="188" stroke="#2D1E16" stroke-width="2"/>
+          <path class="candle-flame" d="M212 167 C218 176, 219 185, 212 189 C205 185, 206 176, 212 167 Z" fill="#FFD97D"/>
+          <path class="candle-flame" d="M212 173 C215 179, 215 185, 212 187 C209 185, 209 179, 212 173 Z" fill="#FFFDF5"/>
+
+          <!-- Magazine Stack on Left -->
+          <polygon points="35,345 185,325 255,355 115,382" fill="#DCD6CE"/>
+          <polygon points="35,345 115,382 115,392 35,355" fill="#B5ADA4"/>
+          <polygon points="115,382 255,355 255,365 115,392" fill="#9E958C"/>
+
+          <!-- Glass Vase & Dried Stems -->
+          <path d="M112 200 L146 200 L152 222 L152 332 C152 340, 106 340, 106 332 L106 222 Z"
+                fill="rgba(237, 233, 228, 0.24)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+          <ellipse cx="129" cy="328" rx="21" ry="5" fill="rgba(183, 139, 114, 0.35)"/>
+          <!-- Dried Botanical Branches -->
+          <g stroke="#8E6C56" stroke-width="1.6" fill="none">
+            <path d="M128 325 Q122 230 95 135"/>
+            <path d="M130 325 Q134 220 148 118"/>
+            <path d="M126 325 Q116 245 80 175"/>
+            <path d="M132 325 Q145 235 168 150"/>
+          </g>
+          <g fill="#B78B72">
+            <circle cx="95" cy="135" r="3.5"/><circle cx="105" cy="152" r="3"/><circle cx="88" cy="158" r="3"/>
+            <circle cx="148" cy="118" r="4"/><circle cx="138" cy="138" r="3"/><circle cx="156" cy="142" r="3"/>
+            <circle cx="80" cy="175" r="3.5"/><circle cx="168" cy="150" r="3.5"/><circle cx="122" cy="126" r="3"/>
+          </g>
+        </g>
+
+        <!-- SUITCASE TURNTABLE (Centerpiece) -->
+        <g id="turntableGroup">
+          <!-- Brass Feet -->
+          <rect x="235" y="346" width="10" height="16" rx="2" fill="url(#brassGold)"/>
+          <rect x="462" y="392" width="11" height="18" rx="2" fill="url(#brassGold)"/>
+          <rect x="645" y="345" width="10" height="16" rx="2" fill="url(#brassGold)"/>
+
+          <!-- Open Suitcase Lid (Back Upright Box) -->
+          <polygon points="365,52 622,42 662,255 405,270" fill="url(#pinkCaseLid)" stroke="url(#brassGold)" stroke-width="3"/>
+          <!-- Inner Recessed Lid -->
+          <polygon points="382,68 608,60 644,244 418,258" fill="url(#pinkCaseInside)"/>
+          <!-- Top Brass Clasps -->
+          <rect x="430" y="38" width="12" height="14" rx="2" fill="url(#brassGold)"/>
+          <rect x="562" y="33" width="12" height="14" rx="2" fill="url(#brassGold)"/>
+          <!-- Inner Brass Hinges -->
+          <rect x="438" y="246" width="18" height="12" rx="1" fill="url(#brassGold)"/>
+          <rect x="568" y="238" width="18" height="12" rx="1" fill="url(#brassGold)"/>
+
+          <!-- Turntable Base Top Deck (Ivory White Deck) -->
+          <polygon points="215,282 405,250 662,272 468,318" fill="#EDE9E4" stroke="url(#brassGold)" stroke-width="3"/>
+
+          <!-- Turntable Base Front Left Panel (Controls) -->
+          <polygon points="215,282 468,318 468,396 215,352" fill="url(#pinkBodyFront)" stroke="url(#brassGold)" stroke-width="2.5"/>
+
+          <!-- Turntable Base Right Side Panel (Brass Mesh Speaker Grille) -->
+          <polygon points="468,318 662,272 662,344 468,396" fill="#D592A3" stroke="url(#brassGold)" stroke-width="2.5"/>
+          <g id="speakerGrille">
+            <polygon points="495,328 638,292 638,334 495,373" fill="#4A382B" stroke="url(#brassGold)" stroke-width="2.5"/>
+            <polygon points="500,332 633,298 633,330 500,367" fill="#7D6148" opacity="0.65"/>
+          </g>
+
+          <!-- Front Panel Knobs, Switches & Vintage Nameplate -->
+          <!-- Left Large Brass Volume Knob -->
+          <ellipse cx="252" cy="322" rx="14" ry="16" fill="url(#brassGold)" stroke="#6D4B27" stroke-width="1.5"/>
+          <ellipse cx="255" cy="322" rx="10" ry="12" fill="#E6C690"/>
+          <!-- Right Large Brass Tuning Knob -->
+          <ellipse cx="432" cy="352" rx="15" ry="17" fill="url(#brassGold)" stroke="#6D4B27" stroke-width="1.5"/>
+          <ellipse cx="435" cy="352" rx="11" ry="13" fill="#E6C690"/>
+          <!-- Small Toggle Switches & Mini Knobs -->
+          <circle cx="294" cy="328" r="5" fill="url(#brassGold)"/>
+          <circle cx="318" cy="332" r="5" fill="url(#brassGold)"/>
+          <circle cx="342" cy="336" r="5" fill="url(#brassGold)"/>
+          <circle cx="366" cy="340" r="5" fill="url(#brassGold)"/>
+          <circle cx="390" cy="344" r="5" fill="url(#brassGold)"/>
+          <!-- Brass Brand Plaque -->
+          <rect x="308" y="352" width="46" height="10" rx="2" fill="url(#brassGold)"/>
+
+          <!-- BLACK VINYL RECORD (Perspective Ellipse) -->
+          <g transform="translate(436, 276) scale(1, 0.34)">
+            <g id="vinylPlatter">
+              <circle cx="0" cy="0" r="142" fill="url(#vinylDisc)" stroke="#0D0B0E" stroke-width="3"/>
+              <!-- Fine Vinyl Grooves -->
+              <circle cx="0" cy="0" r="126" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+              <circle cx="0" cy="0" r="110" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+              <circle cx="0" cy="0" r="94" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+              <circle cx="0" cy="0" r="78" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <!-- Light reflection sheen on spinning record -->
+              <path d="M-115 -45 A125 125 0 0 1 -45 -115 L-22 -55 A60 60 0 0 0 -55 -22 Z" fill="rgba(255,255,255,0.12)"/>
+              <path d="M115 45 A125 125 0 0 1 45 115 L22 55 A60 60 0 0 0 55 22 Z" fill="rgba(255,255,255,0.1)"/>
+              <!-- Center Record Label (Ivory & Dusty Pink) -->
+              <circle cx="0" cy="0" r="46" fill="#EDE9E4" stroke="#B78B72" stroke-width="2"/>
+              <circle cx="0" cy="0" r="36" fill="none" stroke="#F2B8C6" stroke-width="3"/>
+              <!-- Label Text Marker so rotation is clearly visible -->
+              <rect x="-24" y="-6" width="48" height="12" rx="4" fill="#713D4A"/>
+            </g>
+            <!-- Brass Center Spindle -->
+            <circle cx="0" cy="0" r="7" fill="url(#brassGold)"/>
+          </g>
+
+          <!-- TONEARM ASSEMBLY (Pivots from rest onto record) -->
+          <g id="tonearm" class="tonearm-assembly">
+            <!-- Pivot Base -->
+            <ellipse cx="585" cy="256" rx="16" ry="10" fill="#171519" stroke="url(#brassGold)" stroke-width="2"/>
+            <rect x="577" y="236" width="16" height="20" rx="3" fill="#232026" stroke="url(#brassGold)" stroke-width="1.5"/>
+            <!-- Brass Tonearm Tube -->
+            <line x1="585" y1="244" x2="495" y2="294" stroke="url(#brassGold)" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Cartridge Headshell & Red Stylus -->
+            <polygon points="498,289 472,301 478,310 504,297" fill="#171519" stroke="#B78B72" stroke-width="1"/>
+            <rect x="474" y="303" width="10" height="6" rx="1" fill="#A62C3B"/>
+          </g>
+        </g>
+
+        <!-- Right Foreground Props: Stacked Books & Brass Bud Vase (matching image_c1403e.jpg) -->
+        <g>
+          <!-- Stacked Books -->
+          <polygon points="525,392 685,355 775,382 625,425" fill="#EDE9E4"/>
+          <polygon points="525,392 625,425 625,436 525,402" fill="#CFC7BC"/>
+          <polygon points="625,425 775,382 775,394 625,436" fill="#B5ACA0"/>
+
+          <polygon points="512,408 672,371 782,400 622,445" fill="#F4F1EC"/>
+          <polygon points="512,408 622,445 622,458 512,420" fill="#D5CEC3"/>
+          <polygon points="622,445 782,400 782,413 622,458" fill="#BDB4A8"/>
+
+          <!-- Antique Brass Vase with Baby's Breath / Greenery -->
+          <path d="M645 318 L675 318 L684 352 C686 368, 676 382, 660 382 C644 382, 634 368, 636 352 Z"
+                fill="url(#brassGold)" stroke="#6D4B27" stroke-width="1"/>
+          <ellipse cx="660" cy="318" rx="15" ry="4" fill="#4A3219"/>
+          <!-- Delicate Foliage Cluster -->
+          <g fill="#8F9E8B" opacity="0.9">
+            <circle cx="645" cy="298" r="14"/><circle cx="662" cy="290" r="16"/><circle cx="678" cy="300" r="14"/>
+            <circle cx="654" cy="306" r="13"/><circle cx="670" cy="308" r="13"/>
+          </g>
+          <g fill="#EDE9E4">
+            <circle cx="642" cy="293" r="2.2"/><circle cx="658" cy="285" r="2.5"/><circle cx="674" cy="295" r="2.2"/>
+            <circle cx="651" cy="301" r="2"/><circle cx="667" cy="298" r="2.2"/><circle cx="682" cy="302" r="2"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Action Control: TẤU NHẠC ♫ -->
+    <div class="z-20 mt-2 sm:mt-4 flex flex-col items-center gap-3">
+      <button id="playMusicBtn" onclick="startExperience()"
+        class="btn-luxury rounded-full px-8 py-3.5 sm:px-11 sm:py-4 font-sans-clean text-xs sm:text-sm font-medium uppercase flex items-center gap-3 cursor-pointer">
+        <span id="playBtnText">TẤU NHẠC ♫</span>
+      </button>
+
+      <!-- Secondary prompt that appears once the record is spinning -->
+      <button id="toLetterBtn" onclick="goToScene3()"
+        class="opacity-0 pointer-events-none translate-y-2 transition-all duration-700 font-cormorant italic text-base sm:text-lg text-[#F2B8C6] hover:text-white underline underline-offset-4 cursor-pointer">
+        Tiếp tục nhận bức thư dành cho em →
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 03: THE LETTER HANDOVER                                         -->
+  <!-- Inspired directly by image_c142e6.jpg (Two hands in knit sleeves)     -->
+  <!-- ===================================================================== -->
+  <section id="sceneHandover" class="scene px-4"
+    style="background: radial-gradient(circle at 50% 45%, #4A3222 0%, #2B1C13 65%, #171519 100%);">
+
+    <!-- Soft Blurred Background Curtains & Pink Roses Bokeh (image_c142e6.jpg) -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <!-- Soft Warm Window Light Top Left -->
+      <div class="absolute -top-20 -left-20 w-96 h-96 rounded-full bg-[#EDE9E4]/10 blur-3xl"></div>
+      <!-- Soft Blurred Pink Roses Top Right -->
+      <div class="absolute top-12 right-8 sm:right-24 flex gap-3 opacity-55 blur-xl">
+        <div class="w-20 h-20 rounded-full bg-[#F2B8C6]"></div>
+        <div class="w-16 h-16 rounded-full bg-[#D98296] mt-6"></div>
+        <div class="w-24 h-24 rounded-full bg-[#3A4D39] -ml-10 mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Narrative Caption -->
+    <div id="handoverCaption" class="text-center z-20 mb-4 sm:mb-6 max-w-xl px-4">
+      <p class="font-sans-clean text-[10px] sm:text-xs tracking-[0.3em] uppercase text-[#B78B72] mb-2">
+        A Quiet Gesture of Gratitude
+      </p>
+      <h2 class="font-playfair italic text-2xl sm:text-4xl text-[#EDE9E4]">
+        Có một điều anh muốn gửi trao đến em...
+      </h2>
+    </div>
+
+    <!-- Interactive Handover Canvas (SVG Composition matching image_c142e6.jpg) -->
+    <div class="relative w-full max-w-[920px] h-[340px] sm:h-[440px] flex items-center justify-center">
+      <svg viewBox="0 0 960 460" class="w-full h-full overflow-visible drop-shadow-[0_22px_35px_rgba(0,0,0,0.65)]">
+        <defs>
+          <linearGradient id="creamKnit" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#B8A389"/>
+            <stop offset="65%" stop-color="#D7C5AF"/>
+            <stop offset="100%" stop-color="#C4B097"/>
+          </linearGradient>
+          <linearGradient id="burgundyKnit" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#713D4A"/>
+            <stop offset="45%" stop-color="#582934"/>
+            <stop offset="100%" stop-color="#3B1820"/>
+          </linearGradient>
+          <linearGradient id="skinTone" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F3CFB8"/>
+            <stop offset="100%" stop-color="#D9A88C"/>
+          </linearGradient>
+          <linearGradient id="ivoryEnv" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F7F3EC"/>
+            <stop offset="100%" stop-color="#E3DACD"/>
+          </linearGradient>
+        </defs>
+
+        <!-- CENTER ENVELOPE (Held & Transferred between hands) -->
+        <g id="handoverEnvelope" class="cursor-pointer" onclick="goToScene4()" transform="translate(310, 125) rotate(8)">
+          <!-- Envelope Body -->
+          <rect x="0" y="0" width="330" height="205" rx="4" fill="url(#ivoryEnv)" stroke="#C7BBA9" stroke-width="1.5"/>
+          <!-- Bottom & Side Folds -->
+          <polygon points="0,205 165,98 330,205" fill="#EBE3D6" stroke="#D2C6B5" stroke-width="1"/>
+          <polygon points="0,0 135,105 0,205" fill="#EFE8DC" stroke="#D2C6B5" stroke-width="1"/>
+          <polygon points="330,0 195,105 330,205" fill="#EFE8DC" stroke="#D2C6B5" stroke-width="1"/>
+          <!-- Top Closed Flap -->
+          <polygon points="0,0 165,126 330,0" fill="#F5F0E7" stroke="#CFC3B2" stroke-width="1.5"/>
+          <!-- Crimson/Pink Heart Wax Seal (matching image_c142e6.jpg) -->
+          <path d="M165 112 C165 112, 142 96, 142 81 C142 71, 151 65, 159 69 C163 71, 165 75, 165 75 C165 75, 167 71, 171 69 C179 65, 188 71, 188 81 C188 96, 165 112, 165 112 Z"
+                fill="#C84648" stroke="#9E2F31" stroke-width="1.5"/>
+        </g>
+
+        <!-- LEFT HAND (Sender in Warm Cream Ribbed Sweater Sleeve) -->
+        <g id="leftHandGroup">
+          <!-- Back Fingers behind envelope -->
+          <rect x="295" y="255" width="48" height="16" rx="8" fill="#C99679"/>
+          <rect x="290" y="273" width="46" height="16" rx="8" fill="#BE8A6D"/>
+          <!-- Palm & Wrist -->
+          <path d="M125 245 Q225 220 278 205 Q310 198 325 215 L305 275 Q240 298 145 330 Z" fill="url(#skinTone)"/>
+          <!-- Thumb resting on front-left of envelope -->
+          <path d="M252 226 Q305 222 346 226 C358 227, 360 244, 345 247 Q302 252 252 252 Z"
+                fill="url(#skinTone)" stroke="#C79478" stroke-width="1"/>
+          <!-- Thumbnail -->
+          <ellipse cx="344" cy="236" rx="9" ry="6" fill="#F9E3D4"/>
+          <!-- Cream Ribbed Knit Cuff -->
+          <path d="M-40 275 L138 222 L175 342 L-20 415 Z" fill="url(#creamKnit)" stroke="#9D8870" stroke-width="2"/>
+          <!-- Knit Ribbing Lines -->
+          <g stroke="#9D8870" stroke-width="2" opacity="0.65">
+            <line x1="115" y1="229" x2="152" y2="349"/>
+            <line x1="95" y1="235" x2="132" y2="355"/>
+            <line x1="75" y1="241" x2="112" y2="361"/>
+            <line x1="55" y1="247" x2="92" y2="367"/>
+            <line x1="35" y1="253" x2="72" y2="373"/>
+          </g>
+        </g>
+
+        <!-- RIGHT HAND (Recipient in Deep Burgundy Knit Sweater Sleeve) -->
+        <g id="rightHandGroup">
+          <!-- Back Fingers behind envelope -->
+          <rect x="615" y="272" width="48" height="16" rx="8" fill="#C99679"/>
+          <rect x="622" y="290" width="45" height="16" rx="8" fill="#BE8A6D"/>
+          <!-- Palm & Wrist -->
+          <path d="M835 265 Q735 225 680 208 Q645 200 632 218 L652 285 Q718 312 815 352 Z" fill="url(#skinTone)"/>
+          <!-- Thumb resting on front-right of envelope -->
+          <path d="M708 242 Q652 232 608 232 C595 232, 593 250, 608 254 Q654 264 705 268 Z"
+                fill="url(#skinTone)" stroke="#C79478" stroke-width="1"/>
+          <!-- Thumbnail -->
+          <ellipse cx="610" cy="243" rx="9" ry="6" fill="#F9E3D4"/>
+          <!-- Burgundy Ribbed Knit Cuff -->
+          <path d="M1000 305 L822 242 L782 362 L980 445 Z" fill="url(#burgundyKnit)" stroke="#38151D" stroke-width="2"/>
+          <!-- Knit Ribbing Lines -->
+          <g stroke="#38151D" stroke-width="2.2" opacity="0.7">
+            <line x1="842" y1="249" x2="802" y2="369"/>
+            <line x1="862" y1="256" x2="822" y2="376"/>
+            <line x1="882" y1="263" x2="842" y2="383"/>
+            <line x1="902" y1="270" x2="862" y2="390"/>
+            <line x1="922" y1="277" x2="882" y2="397"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Action Prompt to Open Envelope -->
+    <div id="receiveBtnWrapper" class="z-20 mt-2 opacity-0 translate-y-3 transition-all duration-700">
+      <button onclick="goToScene4()"
+        class="btn-luxury rounded-full px-8 py-3.5 font-sans-clean text-xs sm:text-sm uppercase cursor-pointer">
+        Nhận Bức Thư ✉
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 04: OPEN YOUR LETTER (WAX SEAL & 3D ENVELOPE EXPANSION)         -->
+  <!-- Inspired directly by image_c142eb.jpg (Ivory envelope + pink rose wax) -->
+  <!-- ===================================================================== -->
+  <section id="sceneOpenLetter" class="scene px-4"
+    style="background: radial-gradient(circle at 50% 45%, #3A2E33 0%, #211B1E 70%, #171519 100%);">
+
+    <div id="openPromptHeader" class="text-center z-20 mb-6 sm:mb-8">
+      <p class="font-sans-clean text-[10px] sm:text-xs tracking-[0.3em] uppercase text-[#F2B8C6] mb-1.5">
+        Sealed With Sincerity
+      </p>
+      <h2 class="font-playfair italic text-2xl sm:text-4xl text-[#EDE9E4]">
+        Chạm vào dấu sáp hồng để mở thư
+      </h2>
+    </div>
+
+    <!-- Interactive 3D Envelope & Expanding Parchment Container -->
+    <div class="envelope-stage relative w-full max-w-[460px] sm:max-w-[540px] h-[300px] sm:h-[350px] flex items-center justify-center">
+
+      <!-- Decorative Brass & Wood Wax Seal Stamp Prop (matching image_c142eb.jpg top-right) -->
+      <svg id="waxStampProp" viewBox="0 0 180 180" class="hidden sm:block absolute -top-14 -right-20 w-36 h-36 z-30 pointer-events-none drop-shadow-xl">
+        <defs>
+          <linearGradient id="woodHandle" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9E6240"/>
+            <stop offset="50%" stop-color="#754126"/>
+            <stop offset="100%" stop-color="#4B2613"/>
+          </linearGradient>
+        </defs>
+        <g transform="rotate(35 90 90)">
+          <path d="M72 10 C82 0, 98 0, 108 10 L102 72 L78 72 Z" fill="url(#woodHandle)"/>
+          <rect x="74" y="70" width="32" height="12" rx="3" fill="url(#brassGold)"/>
+          <ellipse cx="90" cy="96" rx="28" ry="14" fill="url(#brassGold)" stroke="#7E582B" stroke-width="1.5"/>
+          <ellipse cx="90" cy="99" rx="22" ry="10" fill="#DFC08A"/>
+        </g>
+      </svg>
+
+      <!-- Envelope Wrapper -->
+      <div id="envelopeBox" class="envelope-3d relative w-full h-full rounded-md shadow-[0_28px_60px_rgba(0,0,0,0.75)] paper-texture border border-[#D4C9B8]">
+
+        <!-- Inner Letter Paper that slides up and expands into Scene 05 -->
+        <div id="slidingLetter"
+          class="absolute left-4 right-4 top-4 bottom-4 rounded paper-texture border border-[#B78B72]/50 shadow-inner flex flex-col items-center justify-center p-6 text-center z-10">
+          <p class="font-sans-clean text-[9px] tracking-[0.3em] uppercase text-[#713D4A]">
+            Certificate of a Beautiful Love
+          </p>
+          <div class="w-12 h-[1px] bg-[#B78B72] my-2"></div>
+          <p class="font-script text-2xl sm:text-3xl text-[#171519]">
+            Vũ Thị Tuyết Mai
+          </p>
+        </div>
+
+        <!-- Envelope Pocket Front (Left, Right, Bottom Triangles) -->
+        <svg viewBox="0 0 540 350" class="absolute inset-0 w-full h-full z-20 pointer-events-none">
+          <polygon points="0,0 265,180 0,350" fill="#F2ECE3" stroke="#DCD2C3" stroke-width="1.5"/>
+          <polygon points="540,0 275,180 540,350" fill="#EFE8DD" stroke="#DCD2C3" stroke-width="1.5"/>
+          <polygon points="0,350 270,165 540,350" fill="#F7F3EC" stroke="#D5C9B8" stroke-width="1.8"/>
+        </svg>
+
+        <!-- Top Envelope Flap (Opens in 3D) -->
+        <div id="envelopeTopFlap" class="envelope-flap absolute inset-0 z-30 pointer-events-none">
+          <svg viewBox="0 0 540 350" class="w-full h-full drop-shadow-md">
+            <polygon points="0,0 270,205 540,0" fill="#FAF7F2" stroke="#D4C8B7" stroke-width="1.8"/>
+          </svg>
+        </div>
+
+        <!-- Embossed Dusty-Pink Rose & Petal Wax Seal Button (matching image_c142eb.jpg) -->
+        <button id="waxSealBtn" onclick="openEnvelopeSequence()" aria-label="Phá dấu sáp mở thư"
+          class="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-40 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none transition-transform duration-300 hover:scale-105">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_8px_14px_rgba(113,61,74,0.45)]">
+            <defs>
+              <radialGradient id="pinkWaxGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FAD4DF"/>
+                <stop offset="55%" stop-color="#E7A2B4"/>
+                <stop offset="100%" stop-color="#BD6F84"/>
+              </radialGradient>
+            </defs>
+            <!-- Organic Melted Wax Rim -->
+            <path d="M60 8 C86 6, 111 26, 113 55 C115 84, 93 111, 62 113 C31 115, 8 92, 7 61 C6 30, 32 10, 60 8 Z"
+                  fill="url(#pinkWaxGrad)" stroke="#B5657A" stroke-width="2"/>
+            <!-- Inner Embossed Stamp Ring -->
+            <circle cx="60" cy="60" r="39" fill="none" stroke="#FBE3EA" stroke-width="2" opacity="0.8"/>
+            <circle cx="60" cy="60" r="35" fill="none" stroke="#9F5368" stroke-width="1.2" opacity="0.6"/>
+            <!-- Embossed Rose & Heart Motif -->
+            <path d="M60 77 C60 77, 39 63, 39 49 C39 40, 47 35, 54 39 C58 41, 60 44, 60 44 C60 44, 62 41, 66 39 C73 35, 81 40, 81 49 C81 63, 60 77, 60 77 Z"
+                  fill="#F7CBD7" stroke="#A6586D" stroke-width="1.5"/>
+            <!-- Dried Rose Petal Accent (like image_c142eb.jpg) -->
+            <path d="M44 22 Q54 12 64 24 Q55 31 44 22 Z" fill="#8D2B3D" opacity="0.85"/>
+            <path d="M56 18 Q68 14 72 26 Q61 29 56 18 Z" fill="#C98A4B" opacity="0.8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="openBtnFallback" class="z-20 mt-8">
+      <button onclick="openEnvelopeSequence()"
+        class="btn-luxury rounded-full px-8 py-3 font-sans-clean text-xs uppercase cursor-pointer">
+        Mở Phong Bì ✦
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCENE 05: CERTIFICATE OF A BEAUTIFUL LOVE                             -->
+  <!-- Inspired directly by image_c14344.jpg                                 -->
+  <!-- ===================================================================== -->
+  <section id="sceneCertificate" class="scene px-3 sm:px-6 py-14 sm:py-16 overflow-y-auto"
+    style="background: radial-gradient(circle at 50% 50%, #2C2227 0%, #171519 100%);">
+
+    <!-- Main Printable / Exportable Certificate Card -->
+    <div id="certificateCapture"
+      class="certificate-sheet relative w-full max-w-[940px] rounded-md px-6 py-8 sm:px-14 sm:py-12 text-[#171519] my-auto">
+
+      <!-- Ornate Vintage Floral Corner Filigree SVG Overlay (matching image_c14344.jpg) -->
+      <svg viewBox="0 0 940 660" preserveAspectRatio="none"
+        class="absolute inset-0 w-full h-full pointer-events-none">
+        <!-- Double Inner Hairline Border -->
+        <rect x="22" y="22" width="896" height="616" fill="none" stroke="#B55B72" stroke-width="1.2" opacity="0.55"/>
+        <rect x="28" y="28" width="884" height="604" fill="none" stroke="#B78B72" stroke-width="0.8" opacity="0.6"/>
+
+        <!-- Top Center Flourish & Heart Emblem -->
+        <g transform="translate(470, 32)" fill="#B55B72">
+          <path d="M-160 0 L-35 0 M35 0 L160 0" stroke="#B55B72" stroke-width="1.2"/>
+          <path d="M-35 0 Q-20 -12 -10 0 Q-5 6 0 0 Q5 6 10 0 Q20 -12 35 0" fill="none" stroke="#B55B72" stroke-width="1.4"/>
+          <circle cx="0" cy="8" r="2.2"/>
+          <!-- Top Heart Emblem -->
+          <path d="M0 44 C0 44, -15 33, -15 23 C-15 17, -9 14, -4 17 C-1 19, 0 21, 0 21 C0 21, 1 19, 4 17 C9 14, 15 17, 15 23 C15 33, 0 44, 0 44 Z"
+                fill="#C44D69"/>
+        </g>
+
+        <!-- Bottom Center Flourish -->
+        <g transform="translate(470, 628) scale(1, -1)" fill="#B55B72">
+          <path d="M-160 0 L-35 0 M35 0 L160 0" stroke="#B55B72" stroke-width="1.2"/>
+          <path d="M-35 0 Q-20 -12 -10 0 Q-5 6 0 0 Q5 6 10 0 Q20 -12 35 0" fill="none" stroke="#B55B72" stroke-width="1.4"/>
+        </g>
+
+        <!-- Reusable Corner Botanical Scrollwork -->
+        <defs>
+          <g id="cornerFiligree" fill="#B55B72">
+            <path d="M18 18 C55 16, 95 22, 128 42 C102 36, 78 36, 56 44 C78 48, 96 58, 108 72 C84 62, 64 58, 44 62 C56 76, 62 94, 64 114 C50 96, 42 78, 38 58 C30 82, 30 108, 36 136 C20 104, 16 64, 18 18 Z" opacity="0.88"/>
+            <path d="M26 26 Q72 26 95 52 Q68 46 48 52 Q54 74 48 98 Q26 72 26 26 Z" fill="#713D4A" opacity="0.72"/>
+            <circle cx="114" cy="30" r="3.5"/>
+            <circle cx="30" cy="114" r="3.5"/>
+            <circle cx="78" cy="78" r="4"/>
+          </g>
+        </defs>
+
+        <!-- 4 Corner Ornate Botanical Frames -->
+        <use href="#cornerFiligree" x="6" y="6"/>
+        <use href="#cornerFiligree" transform="translate(934, 6) scale(-1, 1)"/>
+        <use href="#cornerFiligree" transform="translate(6, 654) scale(1, -1)"/>
+        <use href="#cornerFiligree" transform="translate(934, 654) scale(-1, -1)"/>
+      </svg>
+
+      <!-- Certificate Content -->
+      <div class="relative z-10 flex flex-col items-center text-center pt-6 sm:pt-8">
+
+        <!-- Main Title -->
+        <h1 id="certTitle"
+          class="cert-anim font-playfair text-2xl sm:text-4xl md:text-[42px] tracking-[0.16em] uppercase text-[#9E475E] font-normal leading-tight mt-2">
+          CERTIFICATE OF A BEAUTIFUL LOVE
+        </h1>
+
+        <!-- Subtitle -->
+        <p id="certSubtitle"
+          class="cert-anim font-cormorant italic text-sm sm:text-lg tracking-[0.22em] uppercase text-[#5A5255] mt-2 sm:mt-3">
+          THIS IS PRESENTED TO
+        </p>
+
+        <!-- Recipient Name (Calligraphic Script) -->
+        <div id="certRecipientBox" class="cert-anim my-3 sm:my-4 px-4">
+          <h2 id="displayRecipient"
+            class="font-script text-4xl sm:text-6xl md:text-[64px] text-[#171519] leading-tight">
+            Vũ Thị Tuyết Mai
+          </h2>
+          <div class="w-48 sm:w-72 h-[1px] bg-gradient-to-r from-transparent via-[#B78B72] to-transparent mx-auto mt-1"></div>
+        </div>
+
+        <!-- Appreciation Message -->
+        <div id="certMessageBox" class="cert-anim max-w-2xl mx-auto my-2 sm:my-4 px-2 sm:px-6">
+          <p id="displayMessage"
+            class="font-cormorant italic text-lg sm:text-2xl text-[#2C2629] leading-relaxed font-medium">
+            “Vì đã chia sẻ những điều đẹp đẽ trong cuộc sống với nhau, đã thành thật, đã bên nhau, và một tình yêu đẹp.”
+          </p>
+        </div>
+
+        <!-- Milestone Date Pill Boxes (inspired by image_c14344.jpg) -->
+        <div id="certDateRow" class="cert-anim flex flex-col items-center my-2 sm:my-3">
+          <span class="font-sans-clean text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-[#713D4A] mb-2">
+            A MEMORY WORTH KEEPING
+          </span>
+          <div id="displayDateBoxes" class="flex items-center gap-2 sm:gap-3">
+            <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">
+              14
+            </span>
+            <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">
+              12
+            </span>
+            <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">
+              2026
+            </span>
+          </div>
+        </div>
+
+        <!-- Footer Row: Sender Signature (Left), Heart Wax Seal (Center), Keepsake Note (Right) -->
+        <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-3 items-end gap-5 sm:gap-4 mt-4 sm:mt-6 pt-2">
+
+          <!-- Left: Handwritten Signature Animation -->
+          <div class="cert-anim flex flex-col items-center">
+            <p class="font-sans-clean text-[9px] tracking-[0.25em] uppercase text-[#713D4A] mb-1">
+              WITH LOVE,
+            </p>
+            <!-- Animated Calligraphic Signature SVG + Name -->
+            <svg viewBox="0 0 240 54" class="w-44 sm:w-48 h-11 overflow-visible">
+              <path id="sigStroke1" class="signature-path"
+                d="M18 38 C24 14, 34 10, 36 34 C38 42, 46 16, 52 14 C54 28, 56 38, 64 34 C72 30, 78 24, 86 32 C94 38, 106 16, 112 12 C110 28, 108 42, 118 35 C128 28, 138 26, 148 34 C160 40, 174 14, 182 18 C186 22, 178 38, 192 35 C204 32, 214 28, 226 30"
+                fill="none" stroke="#171519" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="w-44 h-[1px] bg-[#171519]/50 my-1"></div>
+            <p id="displaySender" class="font-playfair font-semibold text-sm sm:text-base tracking-wider text-[#171519]">
+              Nguyễn Hữu Dũng
+            </p>
+          </div>
+
+          <!-- Center: Embossed Pink Heart Wax Seal (matching image_c14344.jpg) -->
+          <div id="certWaxSeal" class="cert-anim flex flex-col items-center justify-center order-first sm:order-none">
+            <svg viewBox="0 0 110 110" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_6px_12px_rgba(113,61,74,0.35)]">
+              <defs>
+                <radialGradient id="certHeartWax" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#F69BB2"/>
+                  <stop offset="60%" stop-color="#DC5B7C"/>
+                  <stop offset="100%" stop-color="#9E334E"/>
+                </radialGradient>
+              </defs>
+              <!-- Heart-Shaped Wax Seal -->
+              <path d="M55 96 C55 96, 12 68, 12 37 C12 20, 26 10, 40 16 C48 19, 55 27, 55 27 C55 27, 62 19, 70 16 C84 10, 98 20, 98 37 C98 68, 55 96, 55 96 Z"
+                    fill="url(#certHeartWax)" stroke="#8F2B44" stroke-width="2"/>
+              <path d="M55 86 C55 86, 21 63, 21 38 C21 25, 31 18, 42 22 C49 25, 55 32, 55 32 C55 32, 61 25, 68 22 C79 18, 89 25, 89 38 C89 63, 55 86, 55 86 Z"
+                    fill="none" stroke="#FAD0DC" stroke-width="1.6" opacity="0.75"/>
+            </svg>
+          </div>
+
+          <!-- Right: Keepsake Motto & Seal Verification -->
+          <div class="cert-anim flex flex-col items-center">
+            <p class="font-script text-2xl sm:text-3xl text-[#713D4A] leading-none mb-1">
+              Forever & Always
+            </p>
+            <div class="w-44 h-[1px] bg-[#171519]/50 my-1"></div>
+            <p class="font-sans-clean text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-[#4A4245]">
+              A MEMORY WORTH KEEPING
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Toolbar (Outside the certificate sheet) -->
+    <div id="certToolbar" class="z-20 mt-5 mb-2 flex flex-wrap items-center justify-center gap-3 px-2">
+      <button onclick="downloadCertificatePNG()"
+        class="btn-luxury rounded-full px-6 py-2.5 font-sans-clean text-xs uppercase flex items-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4 text-[#F2B8C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Tải Chứng Nhận (PNG)</span>
+      </button>
+
+      <button onclick="openCustomizeModal()"
+        class="rounded-full bg-[#EDE9E4]/10 hover:bg-[#EDE9E4]/20 border border-[#EDE9E4]/30 px-5 py-2.5 font-sans-clean text-xs uppercase tracking-widest text-[#EDE9E4] transition cursor-pointer">
+        Tùy Chỉnh Tên & Ngày
+      </button>
+
+      <button onclick="replayExperience()"
+        class="rounded-full bg-[#171519]/80 hover:bg-[#713D4A]/60 border border-[#B78B72]/40 px-5 py-2.5 font-sans-clean text-xs uppercase tracking-widest text-[#F2B8C6] transition cursor-pointer">
+        ↺ Xem Lại Từ Đầu
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOMIZATION MODAL (Optional Personalization)                        -->
+  <!-- ===================================================================== -->
+  <div id="customizeModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-[#1E1A1D] border border-[#B78B72]/50 p-6 sm:p-8 text-[#EDE9E4] shadow-2xl">
+      <h3 class="font-playfair italic text-2xl text-[#F2B8C6] mb-1">Cá Nhân Hóa Chứng Nhận</h3>
+      <p class="font-cormorant text-sm text-[#EDE9E4]/75 mb-5">
+        Lưu giữ tên hai người, ngày kỷ niệm và lời nhắn yêu thương riêng.
+      </p>
+
+      <div class="space-y-4 font-sans-clean text-xs">
+        <div>
+          <label class="block uppercase tracking-widest text-[#B78B72] mb-1">Tên Người Nhận</label>
+          <input id="inputRecipient" type="text" value="Vũ Thị Tuyết Mai"
+            class="w-full rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3.5 py-2.5 text-sm text-[#EDE9E4] focus:outline-none focus:border-[#F2B8C6]"/>
+        </div>
+        <div>
+          <label class="block uppercase tracking-widest text-[#B78B72] mb-1">Tên Người Gửi</label>
+          <input id="inputSender" type="text" value="Nguyễn Hữu Dũng"
+            class="w-full rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3.5 py-2.5 text-sm text-[#EDE9E4] focus:outline-none focus:border-[#F2B8C6]"/>
+        </div>
+        <div>
+          <label class="block uppercase tracking-widest text-[#B78B72] mb-1">Ngày Kỷ Niệm (DD / MM / YYYY)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="inputDay" type="text" maxlength="2" value="14"
+              class="rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3 py-2 text-center text-sm text-[#EDE9E4]"/>
+            <input id="inputMonth" type="text" maxlength="2" value="12"
+              class="rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3 py-2 text-center text-sm text-[#EDE9E4]"/>
+            <input id="inputYear" type="text" maxlength="4" value="2026"
+              class="rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3 py-2 text-center text-sm text-[#EDE9E4]"/>
+          </div>
+        </div>
+        <div>
+          <label class="block uppercase tracking-widest text-[#B78B72] mb-1">Lời Nhắn Cảm Ơn</label>
+          <textarea id="inputMessage" rows="3"
+            class="w-full rounded-lg bg-[#171519] border border-[#B78B72]/40 px-3.5 py-2 text-sm text-[#EDE9E4] focus:outline-none focus:border-[#F2B8C6]">Vì đã chia sẻ những điều đẹp đẽ trong cuộc sống với nhau, đã thành thật, đã bên nhau, và một tình yêu đẹp.</textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button onclick="closeCustomizeModal()"
+          class="rounded-full px-4 py-2 font-sans-clean text-xs uppercase tracking-widest text-[#EDE9E4]/70 hover:text-white cursor-pointer">
+          Hủy
+        </button>
+        <button onclick="applyCustomization()"
+          class="btn-luxury rounded-full px-6 py-2.5 font-sans-clean text-xs uppercase cursor-pointer">
+          Cập Nhật
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Replaces alert() cleanly) -->
+  <div id="toastMsg"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 rounded-full bg-[#171519]/95 border border-[#F2B8C6]/60 px-5 py-2.5 font-sans-clean text-xs tracking-wider text-[#EDE9E4] shadow-2xl">
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * STATE MANAGEMENT & STORYBOARD CONTROLLER
+     * =========================================================================
+     */
+    const state = {
+      currentScene: 1,
+      isPlayingMusic: false,
+      isMuted: false,
+      hasStartedExperience: false,
+      isEnvelopeOpened: false,
+      petalsActive: false,
+      petalInterval: null
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = message;
+      toast.style.opacity = '1';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 3200);
+    }
+
+    function updateSceneHeader(label) {
+      document.getElementById('sceneLabel').textContent = label;
+    }
+
+    /**
+     * =========================================================================
+     * WEB AUDIO API: 1960s VINYL CRACKLE & WARM ROMANTIC PIANO/CELESTA MELODY
+     * Synthesizes authentic analog warmth without external MP3 dependencies.
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let masterGain = null;
+    let melodyTimer = null;
+    let crackleNode = null;
+
+    function initAnalogAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      // 1. Subtle 1960s Vinyl Surface Crackle & Warmth
+      const bufferSize = audioCtx.sampleRate * 4;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        // Soft hiss + occasional gentle dust pop
+        const hiss = (Math.random() * 2 - 1) * 0.008;
+        const pop = Math.random() > 0.9985 ? (Math.random() * 2 - 1) * 0.14 : 0;
+        output[i] = hiss + pop;
+      }
+
+      crackleNode = audioCtx.createBufferSource();
+      crackleNode.buffer = noiseBuffer;
+      crackleNode.loop = true;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 1800;
+      bandpass.Q.value = 0.7;
+
+      const crackleGain = audioCtx.createGain();
+      crackleGain.gain.value = 0.35;
+
+      crackleNode.connect(bandpass);
+      bandpass.connect(crackleGain);
+      crackleGain.connect(masterGain);
+      crackleNode.start();
+
+      // 2. Romantic 1960s Ballad Chord & Melody Loop (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+      const sequence = [
+        // Measure 1: Fmaj7
+        { notes: [174.61, 220.00, 261.63, 329.63], melody: 523.25, dur: 2.2 }, // C5
+        { notes: [], melody: 493.88, dur: 1.1 }, // B4
+        { notes: [], melody: 440.00, dur: 1.1 }, // A4
+        // Measure 2: Em7
+        { notes: [164.81, 196.00, 246.94, 293.66], melody: 392.00, dur: 2.2 }, // G4
+        { notes: [], melody: 440.00, dur: 1.1 }, // A4
+        { notes: [], melody: 493.88, dur: 1.1 }, // B4
+        // Measure 3: Dm7
+        { notes: [146.83, 174.61, 220.00, 261.63], melody: 440.00, dur: 2.2 }, // A4
+        { notes: [], melody: 349.23, dur: 1.1 }, // F4
+        { notes: [], melody: 392.00, dur: 1.1 }, // G4
+        // Measure 4: Cmaj7
+        { notes: [130.81, 196.00, 246.94, 329.63], melody: 329.63, dur: 3.2 }, // E4
+        { notes: [], melody: 392.00, dur: 1.2 }  // G4
+      ];
+
+      let step = 0;
+
+      function playStep() {
+        if (!audioCtx || !state.isPlayingMusic) return;
+        const now = audioCtx.currentTime;
+        const item = sequence[step % sequence.length];
+
+        // Warm Electric Piano / Pad Chords
+        item.notes.forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(750, now);
+
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(0.055, now + 0.35);
+          noteGain.gain.exponentialRampToValueAtTime(0.0008, now + 4.2);
+
+          osc.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc.start(now);
+          osc.stop(now + 4.4);
+        });
+
+        // Delicate Music-Box / Bell Melody Note
+        if (item.melody) {
+          const melOsc = audioCtx.createOscillator();
+          const melGain = audioCtx.createGain();
+          melOsc.type = 'sine';
+          melOsc.frequency.setValueAtTime(item.melody, now);
+
+          melGain.gain.setValueAtTime(0.0001, now);
+          melGain.gain.linearRampToValueAtTime(0.08, now + 0.06);
+          melGain.gain.exponentialRampToValueAtTime(0.0005, now + 2.4);
+
+          melOsc.connect(melGain);
+          melGain.connect(masterGain);
+
+          melOsc.start(now);
+          melOsc.stop(now + 2.5);
+        }
+
+        step++;
+        melodyTimer = setTimeout(playStep, item.dur * 1000);
+      }
+
+      playStep();
+      updateAudioUI(true);
+    }
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        state.isPlayingMusic = true;
+        initAnalogAudio();
+        return;
+      }
+
+      if (state.isMuted) {
+        masterGain.gain.setTargetAtTime(0.45, audioCtx.currentTime, 0.15);
+        state.isMuted = false;
+        updateAudioUI(true);
+      } else {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+        state.isMuted = true;
+        updateAudioUI(false);
+      }
+    }
+
+    function updateAudioUI(isOn) {
+      const iconEl = document.getElementById('audioIcon');
+      const textEl = document.getElementById('audioText');
+      if (isOn) {
+        iconEl.innerHTML = `
+          <svg class="w-4 h-4 text-[#F2B8C6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>`;
+        textEl.textContent = 'Vinyl On';
+      } else {
+        iconEl.innerHTML = `
+          <svg class="w-4 h-4 text-[#B78B72]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>`;
+        textEl.textContent = 'Muted';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * SCENE 01 -> SCENE 02: LET THE MUSIC PLAY
+     * =========================================================================
+     */
+    function startExperience() {
+      if (state.hasStartedExperience) {
+        goToScene3();
+        return;
+      }
+      state.hasStartedExperience = true;
+      state.currentScene = 2;
+      updateSceneHeader('02 / LET THE MUSIC PLAY');
+
+      const playBtn = document.getElementById('playMusicBtn');
+      const playBtnText = document.getElementById('playBtnText');
+      const tonearm = document.getElementById('tonearm');
+      const vinylPlatter = document.getElementById('vinylPlatter');
+      const speakerGrille = document.getElementById('speakerGrille');
+      const soundWaves = document.getElementById('soundWaves');
+      const roomGlow = document.getElementById('roomGlow');
+      const roomSubtitle = document.getElementById('roomSubtitle');
+      const toLetterBtn = document.getElementById('toLetterBtn');
+
+      // 1. Update button state & warm up the 1960s room lighting
+      playBtn.classList.add('playing-state');
+      playBtnText.textContent = 'ĐANG TẤU NHẠC ♫';
+      document.body.classList.add('room-warm');
+      roomGlow.style.opacity = '0.85';
+      roomSubtitle.textContent = 'Giai điệu vang lên... và một bức thư đang được trao gửi.';
+
+      // 2. Pivot the tonearm onto the vinyl groove
+      tonearm.classList.add('tonearm-playing');
+
+      // 3. Synchronize needle touchdown (1.35s) with record spin & analog music playback
+      setTimeout(() => {
+        vinylPlatter.classList.add('vinyl-spinning');
+        speakerGrille.classList.add('speaker-vibrating');
+        soundWaves.classList.remove('hidden');
+
+        state.isPlayingMusic = true;
+        initAnalogAudio();
+
+        // Reveal manual continue link immediately after needle drops
+        toLetterBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      }, 1350);
+
+      // 4. Auto-advance gracefully to Scene 03 (The Letter Handover) after savoring the music
+      setTimeout(() => {
+        if (state.currentScene === 2) {
+          goToScene3();
+        }
+      }, 5400);
+    }
+
+    /**
+     * =========================================================================
+     * SCENE 03: THE LETTER HANDOVER (Two Hands Meeting)
+     * =========================================================================
+     */
+    function goToScene3() {
+      if (state.currentScene >= 3) return;
+      state.currentScene = 3;
+      updateSceneHeader('03 / THE LETTER');
+
+      const sceneRoom = document.getElementById('sceneRoom');
+      const sceneHandover = document.getElementById('sceneHandover');
+
+      gsap.to(sceneRoom, {
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          sceneRoom.classList.remove('active');
+          sceneHandover.classList.add('active');
+          animateHandoverChoreography();
+        }
+      });
+    }
+
+    function animateHandoverChoreography() {
+      const leftHand = document.getElementById('leftHandGroup');
+      const rightHand = document.getElementById('rightHandGroup');
+      const envelope = document.getElementById('handoverEnvelope');
+      const receiveBtn = document.getElementById('receiveBtnWrapper');
+
+      // Initial off-screen positions
+      gsap.set(leftHand, { x: -240, y: 40, opacity: 0 });
+      gsap.set(envelope, { x: -240, y: 40, opacity: 0, rotation: 4 });
+      gsap.set(rightHand, { x: 260, y: 50, opacity: 0 });
+
+      const tl = gsap.timeline();
+
+      // 1. Sender's hand enters holding the ivory wax-sealed envelope
+      tl.to([leftHand, envelope], {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        duration: 1.5,
+        ease: 'power3.out'
+      })
+      // 2. Recipient's hand enters from opposite side to receive it
+      .to(rightHand, {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        duration: 1.4,
+        ease: 'power3.out'
+      }, '-=0.7')
+      // 3. Gentle exchange tilt & sender's hand gracefully withdraws
+      .to(envelope, {
+        rotation: 2,
+        scale: 1.03,
+        duration: 0.6,
+        ease: 'sine.inOut'
+      })
+      .to(leftHand, {
+        x: -220,
+        y: 60,
+        opacity: 0,
+        duration: 1.2,
+        ease: 'power2.in'
+      }, '+=0.2')
+      // 4. Reveal button to open the letter
+      .to(receiveBtn, {
+        opacity: 1,
+        y: 0,
+        duration: 0.7,
+        ease: 'power2.out'
+      }, '-=0.6');
+    }
+
+    /**
+     * =========================================================================
+     * SCENE 04: OPEN YOUR LETTER (Wax Seal Break -> Flap Open -> Paper Expands)
+     * =========================================================================
+     */
+    function goToScene4() {
+      if (state.currentScene >= 4) return;
+      state.currentScene = 4;
+      updateSceneHeader('04 / OPEN YOUR LETTER');
+
+      const sceneHandover = document.getElementById('sceneHandover');
+      const sceneOpenLetter = document.getElementById('sceneOpenLetter');
+
+      gsap.to(sceneHandover, {
+        opacity: 0,
+        duration: 0.85,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          sceneHandover.classList.remove('active');
+          sceneOpenLetter.classList.add('active');
+          gsap.fromTo('#envelopeBox',
+            { scale: 0.85, opacity: 0, y: 25 },
+            { scale: 1, opacity: 1, y: 0, duration: 1, ease: 'power3.out' }
+          );
+        }
+      });
+    }
+
+    function openEnvelopeSequence() {
+      if (state.isEnvelopeOpened) return;
+      state.isEnvelopeOpened = true;
+
+      const waxSealBtn = document.getElementById('waxSealBtn');
+      const topFlap = document.getElementById('envelopeTopFlap');
+      const slidingLetter = document.getElementById('slidingLetter');
+      const openPromptHeader = document.getElementById('openPromptHeader');
+      const openBtnFallback = document.getElementById('openBtnFallback');
+
+      const tl = gsap.timeline();
+
+      // 1. Break & lift the pink rose wax seal
+      tl.to(waxSealBtn, {
+        scale: 1.25,
+        opacity: 0,
+        rotation: 18,
+        duration: 0.55,
+        ease: 'back.in(1.7)',
+        onComplete: () => {
+          waxSealBtn.style.pointerEvents = 'none';
+        }
+      })
+      // 2. Open top flap in 3D perspective
+      .add(() => {
+        topFlap.classList.add('open');
+        gsap.to([openPromptHeader, openBtnFallback], { opacity: 0, duration: 0.5 });
+      }, '-=0.15')
+      // 3. Slide the letter paper upward out of the envelope pocket
+      .to(slidingLetter, {
+        y: -150,
+        duration: 0.95,
+        ease: 'power2.out',
+        onStart: () => {
+          slidingLetter.style.zIndex = '35';
+        }
+      }, '+=0.45')
+      // 4. Expand the letter paper seamlessly to fill the screen into Scene 05
+      .to(slidingLetter, {
+        y: 0,
+        scale: 2.35,
+        duration: 1.1,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          revealScene5Certificate();
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * SCENE 05: CERTIFICATE OF A BEAUTIFUL LOVE REVEAL
+     * =========================================================================
+     */
+    function revealScene5Certificate() {
+      state.currentScene = 5;
+      updateSceneHeader('05 / CERTIFICATE OF LOVE');
+
+      const sceneOpenLetter = document.getElementById('sceneOpenLetter');
+      const sceneCertificate = document.getElementById('sceneCertificate');
+      const petalBtn = document.getElementById('petalToggleBtn');
+
+      sceneOpenLetter.classList.remove('active');
+      sceneOpenLetter.style.opacity = '0';
+      sceneCertificate.classList.add('active');
+
+      // Show rose petal toggle button in top bar and start gentle petals
+      petalBtn.classList.remove('hidden');
+      petalBtn.classList.add('flex');
+      startPetals();
+
+      // Staggered Entrance Choreography for Certificate Elements
+      gsap.fromTo('#certificateCapture',
+        { scale: 0.94, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }
+      );
+
+      gsap.fromTo('.cert-anim',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.22,
+          delay: 0.25,
+          ease: 'power2.out'
+        }
+      );
+
+      // Handwritten Signature Stroke Draw Animation
+      gsap.to('#sigStroke1', {
+        strokeDashoffset: 0,
+        duration: 2.2,
+        delay: 1.4,
+        ease: 'power2.inOut'
+      });
+    }
+
+    /**
+     * =========================================================================
+     * FLOATING ROSE PETALS EFFECT
+     * =========================================================================
+     */
+    function startPetals() {
+      if (state.petalsActive) return;
+      state.petalsActive = true;
+      state.petalInterval = setInterval(spawnPetal, 900);
+    }
+
+    function stopPetals() {
+      state.petalsActive = false;
+      clearInterval(state.petalInterval);
+    }
+
+    function togglePetals() {
+      if (state.petalsActive) {
+        stopPetals();
+        showToast('Đã tạm dừng cánh hoa rơi');
+      } else {
+        startPetals();
+        showToast('Đã bật hiệu ứng cánh hoa hồng');
+      }
+    }
+
+    function spawnPetal() {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      const startLeft = Math.random() * 100;
+      const duration = 6 + Math.random() * 5;
+      const size = 14 + Math.random() * 12;
+
+      petal.style.left = `${startLeft}vw`;
+      petal.style.width = `${size}px`;
+      petal.style.height = `${size}px`;
+      petal.style.animationDuration = `${duration}s`;
+
+      petal.innerHTML = `
+        <svg viewBox="0 0 24 24" class="w-full h-full">
+          <path d="M12 2C7 6 4 11 6 16C8 20 14 22 18 18C22 14 18 6 12 2Z" fill="#F2B8C6" opacity="0.8"/>
+        </svg>`;
+
+      document.body.appendChild(petal);
+      setTimeout(() => petal.remove(), duration * 1000);
+    }
+
+    /**
+     * =========================================================================
+     * DOWNLOAD CERTIFICATE AS HIGH-RES PNG & PERSONALIZATION
+     * =========================================================================
+     */
+    function downloadCertificatePNG() {
+      const target = document.getElementById('certificateCapture');
+      showToast('Đang tạo hình ảnh chứng nhận chất lượng cao...');
+
+      html2canvas(target, {
+        scale: 2,
+        backgroundColor: '#FAF7F2',
+        useCORS: true
+      }).then((canvas) => {
+        const link = document.createElement('a');
+        const recipient = document.getElementById('displayRecipient').textContent.trim().replace(/\s+/g, '_');
+        link.download = `Certificate_Of_Love_${recipient}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Đã tải xuống Chứng Nhận Tình Yêu!');
+      }).catch(() => {
+        showToast('Không thể xuất ảnh trên trình duyệt này.');
+      });
+    }
+
+    function openCustomizeModal() {
+      document.getElementById('customizeModal').classList.remove('hidden');
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customizeModal').classList.add('hidden');
+    }
+
+    function applyCustomization() {
+      const recipient = document.getElementById('inputRecipient').value.trim() || 'Vũ Thị Tuyết Mai';
+      const sender = document.getElementById('inputSender').value.trim() || 'Nguyễn Hữu Dũng';
+      const day = document.getElementById('inputDay').value.trim() || '14';
+      const month = document.getElementById('inputMonth').value.trim() || '12';
+      const year = document.getElementById('inputYear').value.trim() || '2026';
+      const message = document.getElementById('inputMessage').value.trim() ||
+        'Vì đã chia sẻ những điều đẹp đẽ trong cuộc sống với nhau, đã thành thật, đã bên nhau, và một tình yêu đẹp.';
+
+      document.getElementById('displayRecipient').textContent = recipient;
+      document.getElementById('displaySender').textContent = sender;
+      document.getElementById('displayMessage').textContent = `“${message}”`;
+
+      const dateContainer = document.getElementById('displayDateBoxes');
+      dateContainer.innerHTML = `
+        <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">${day}</span>
+        <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">${month}</span>
+        <span class="px-3 py-1.5 sm:px-4 sm:py-2 rounded bg-[#E7A4B5]/70 border border-[#C46D84]/40 font-playfair font-semibold text-sm sm:text-lg text-[#171519] tracking-widest">${year}</span>
+      `;
+
+      closeCustomizeModal();
+      showToast('Đã cập nhật nội dung chứng nhận!');
+    }
+
+    /**
+     * =========================================================================
+     * REPLAY FULL EXPERIENCE FROM SCENE 01
+     * =========================================================================
+     */
+    function replayExperience() {
+      stopPetals();
+      document.getElementById('petalToggleBtn').classList.add('hidden');
+      document.getElementById('petalToggleBtn').classList.remove('flex');
+
+      // Reset State
+      state.currentScene = 1;
+      state.hasStartedExperience = false;
+      state.isEnvelopeOpened = false;
+      updateSceneHeader('01 / THE INVITATION');
+
+      // Reset Room & Turntable Elements
+      document.body.classList.remove('room-warm');
+      document.getElementById('roomGlow').style.opacity = '0.2';
+      document.getElementById('roomSubtitle').textContent = 'Chạm vào giai điệu để mở đầu câu chuyện dành riêng cho em...';
+
+      const playBtn = document.getElementById('playMusicBtn');
+      playBtn.classList.remove('playing-state');
+      document.getElementById('playBtnText').textContent = 'TẤU NHẠC ♫';
+
+      document.getElementById('tonearm').classList.remove('tonearm-playing');
+      document.getElementById('vinylPlatter').classList.remove('vinyl-spinning');
+      document.getElementById('speakerGrille').classList.remove('speaker-vibrating');
+      document.getElementById('soundWaves').classList.add('hidden');
+
+      const toLetterBtn = document.getElementById('toLetterBtn');
+      toLetterBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+
+      // Reset Envelope Elements
+      const waxSealBtn = document.getElementById('waxSealBtn');
+      gsap.set(waxSealBtn, { scale: 1, opacity: 1, rotation: 0 });
+      waxSealBtn.style.pointerEvents = 'auto';
+      document.getElementById('envelopeTopFlap').classList.remove('open');
+
+      const slidingLetter = document.getElementById('slidingLetter');
+      gsap.set(slidingLetter, { y: 0, scale: 1 });
+      slidingLetter.style.zIndex = '10';
+      gsap.set(['#openPromptHeader', '#openBtnFallback'], { opacity: 1 });
+
+      // Reset Signature Stroke
+      gsap.set('#sigStroke1', { strokeDashoffset: 900 });
+
+      // Switch Back to Scene 01
+      document.getElementById('sceneCertificate').classList.remove('active');
+      document.getElementById('sceneOpenLetter').classList.remove('active');
+      document.getElementById('sceneHandover').classList.remove('active');
+
+      const sceneRoom = document.getElementById('sceneRoom');
+      sceneRoom.classList.add('active');
+      gsap.to(sceneRoom, { opacity: 1, duration: 0.8 });
+    }
+  </script>
+</body>
+</html>
